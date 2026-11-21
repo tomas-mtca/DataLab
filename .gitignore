@@ -1,0 +1,39 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Variables de entorno y credenciales (NUNCA subir esto)
+.env
+.env.*
+*.pem
+*.key
+
+# Datos locales y artefactos pesados (ajustar según el proyecto)
+*.csv
+*.parquet
+*.xlsx
+*.db
+*.sqlite3
+data/
+logs/
+*.log
+
+# Notebooks de Jupyter
+.ipynb_checkpoints/
+
+# Configuración de editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

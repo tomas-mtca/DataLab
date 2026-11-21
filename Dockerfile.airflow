@@ -1,0 +1,25 @@
+FROM apache/airflow:2.9.3-python3.11
+
+USER root
+
+# Instalación de utilidades del sistema
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    zip \
+    unzip \
+    curl \
+    openjdk-17-jre-headless \
+    procps \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+
+RUN mkdir -p /opt/airflow/jars
+ADD https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar /opt/airflow/jars/hadoop-aws-3.3.4.jar
+ADD https://repo1.maven.org/maven2/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar /opt/airflow/jars/aws-java-sdk-bundle-1.12.262.jar
+
+USER airflow
+
+# Copiar e instalar requirements
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
