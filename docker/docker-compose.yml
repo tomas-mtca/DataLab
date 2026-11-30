@@ -1,7 +1,7 @@
 x-airflow-common: &airflow-common
   build:
-    context: .
-    dockerfile: Dockerfile.airflow
+    context: ..
+    dockerfile: docker/Dockerfile.airflow
   environment:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -17,11 +17,11 @@ x-airflow-common: &airflow-common
     MINIO_BUCKET: ${MINIO_BUCKET:-silver}
     SPARK_MASTER_URL: spark://spark-master:7077
   volumes:
-    - ./dags:/opt/airflow/dags
-    - ./spark:/opt/airflow/spark
-    - ./shared:/shared
+    - ../dags:/opt/airflow/dags
+    - ../spark:/opt/airflow/spark
+    - ../shared:/shared
     - airflow_logs:/opt/airflow/logs
-    - ./plugins:/opt/airflow/plugins
+    - ../plugins:/opt/airflow/plugins
   depends_on:
     postgres:
       condition: service_healthy
@@ -89,8 +89,8 @@ services:
   # ---------------------------------------------------------------------------
   spark-master:
     build:
-      context: .
-      dockerfile: Dockerfile.spark
+      context: ..
+      dockerfile: docker/Dockerfile.spark
     environment:
       - SPARK_MODE=master
       - SPARK_RPC_AUTHENTICATION_ENABLED=no
@@ -103,15 +103,15 @@ services:
       - "8080:8080"
       - "7077:7077"
     volumes:
-      - ./shared:/shared
+      - ../shared:/shared
     depends_on:
       minio-init:
         condition: service_completed_successfully
 
   spark-worker:
     build:
-      context: .
-      dockerfile: Dockerfile.spark
+      context: ..
+      dockerfile: docker/Dockerfile.spark
     environment:
       - SPARK_MODE=worker
       - SPARK_MASTER_URL=spark://spark-master:7077
@@ -127,15 +127,15 @@ services:
       minio-init:
         condition: service_completed_successfully
     volumes:
-      - ./shared:/shared
+      - ../shared:/shared
 
   # ---------------------------------------------------------------------------
   # Jupyter Notebook
   # ---------------------------------------------------------------------------
   jupyter:
     build:
-      context: .
-      dockerfile: Dockerfile.jupyter
+      context: ..
+      dockerfile: docker/Dockerfile.jupyter
     ports:
       - "8888:8888"
     environment:
@@ -147,8 +147,8 @@ services:
       DENUE_TARGET_PREFIX: ${DENUE_TARGET_PREFIX:-DENUE/2025}
     command: start-notebook.sh --NotebookApp.token='' --NotebookApp.password=''
     volumes:
-      - ./notebooks:/home/jovyan/work
-      - ./shared:/shared
+      - ../notebooks:/home/jovyan/work
+      - ../shared:/shared
     depends_on:
       - spark-master
 
